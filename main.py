@@ -1,11 +1,14 @@
 from fastapi import FastAPI
 
+from services.gateway import query_all
+
 app = FastAPI()
 
 
 @app.get("/")
 async def root():
-    return {"message": "Hello World"}
+    #return query_all()
+    return "ok"
 
 
 @app.get("/hello/{name}")
