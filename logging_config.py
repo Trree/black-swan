@@ -1,7 +1,7 @@
 import logging
 from logging.handlers import RotatingFileHandler
 import os
-from config import config
+from config.settings import settings
 
 
 def setup_logging():
@@ -11,15 +11,20 @@ def setup_logging():
 
     # 创建根日志记录器
     logger = logging.getLogger()
-    logger.setLevel(getattr(logging, config.LOG_LEVEL))
+    log_level = getattr(logging, settings.LOG_LEVEL.upper(), logging.INFO)
+    logger.setLevel(log_level)
+
+    # 清除现有的处理器
+    for handler in logger.handlers[:]:
+        logger.removeHandler(handler)
 
     # 文件处理器 - 滚动日志
     file_handler = RotatingFileHandler(
-        filename=f'logs/{config.LOG_FILE}',
+        filename=f'logs/{settings.LOG_FILE}',
         maxBytes=10 * 1024 * 1024,  # 10MB
         backupCount=5
     )
-    file_handler.setLevel(logging.INFO)
+    file_handler.setLevel(log_level)
     file_formatter = logging.Formatter(
         '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
     )
@@ -27,7 +32,7 @@ def setup_logging():
 
     # 控制台处理器
     console_handler = logging.StreamHandler()
-    console_handler.setLevel(logging.INFO)
+    console_handler.setLevel(log_level)
     console_formatter = logging.Formatter(
         '%(asctime)s - %(levelname)s - %(message)s'
     )
