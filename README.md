@@ -16,6 +16,7 @@
 ```
 black-swan/
 ├── app.py                    # 主应用入口
+├── query_rss.py             # 命令行查询工具
 ├── requirements.txt          # 依赖包列表
 ├── .env.example             # 环境变量示例
 ├── config/                  # 配置模块
@@ -89,6 +90,31 @@ uvicorn app:app --host 0.0.0.0 --port 8000 --reload
 ```
 
 访问 http://localhost:8000 查看系统状态
+
+### 4. 使用命令行查询工具
+
+```bash
+# 查询最新新闻
+python query_rss.py query --limit 10
+
+# 查询特定来源的新闻
+python query_rss.py query --sources jin10 wallstreetcn --limit 20
+
+# 查询最近3天的新闻
+python query_rss.py query --days 3 --limit 15
+
+# 查询特定分类的新闻
+python query_rss.py query --categories finance economy --limit 10
+
+# 列出所有新闻来源
+python query_rss.py sources
+
+# 列出所有新闻分类
+python query_rss.py categories
+
+# 显示统计信息
+python query_rss.py stats
+```
 
 ## 📊 数据源配置
 
@@ -178,6 +204,18 @@ curl -X POST "http://localhost:8000/api/crawl/now?sources=jin10,toutiao"
 curl "http://localhost:8000/api/stats"
 ```
 
+### 使用命令行工具查询
+```bash
+# 查询最近24小时的重要新闻
+python query_rss.py query --days 1 --min-importance 3 --limit 20
+
+# 查询高风险新闻
+python query_rss.py query --risk-level high --limit 10
+
+# 查询负面情绪的新闻
+python query_rss.py query --sentiment negative --limit 10
+```
+
 ## 🔄 调度任务
 
 系统自动执行以下调度任务：
@@ -246,6 +284,33 @@ curl "http://localhost:8000/api/stats"
 ### 日志查看
 
 系统日志保存在 `news_monitor.log` 文件中，可通过日志排查问题。
+
+## 📋 查询工具使用
+
+### 基本查询
+```bash
+python query_rss.py query --limit 10
+```
+
+### 高级过滤
+- **按来源**: `--sources jin10 wallstreetcn`
+- **按分类**: `--categories finance economy`
+- **按时间**: `--days 3` (最近3天)
+- **按重要性**: `--min-importance 3` (重要性≥3)
+- **按情感**: `--sentiment positive/negative/neutral`
+- **按风险等级**: `--risk-level low/medium/high`
+
+### 统计功能
+```bash
+# 查看来源统计
+python query_rss.py sources
+
+# 查看分类统计
+python query_rss.py categories
+
+# 查看完整统计
+python query_rss.py stats
+```
 
 ## 📄 许可证
 

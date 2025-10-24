@@ -21,6 +21,7 @@ class Settings(BaseModel):
     MYSQL_USER: str = Field(default="cloud", env="MYSQL_USER")
     MYSQL_PASSWORD: str = Field(default="SecurePass123!", env="MYSQL_PASSWORD")
     MYSQL_DATABASE: str = Field(default="myrss", env="MYSQL_DATABASE")
+    DEFAULT_STORAGE: str = Field(default="sqlite", env="DEFAULT_STORAGE")
     
     # Redis配置
     REDIS_URL: str = Field(default="redis://localhost:6379/0", env="REDIS_URL")

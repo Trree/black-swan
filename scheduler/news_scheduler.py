@@ -131,7 +131,7 @@ class NewsScheduler:
                         error_count=0,
                         crawl_time=datetime.now()
                     )
-                    saved = await self.storage.save_batch(batch)
+                    saved = self.storage.save_batch(batch)
                     if saved:
                         saved_count += len(items)
             
@@ -155,7 +155,7 @@ class NewsScheduler:
         logger.info("执行系统健康检查")
         
         # 检查数据库连接
-        db_ok = await self.storage.health_check()
+        db_ok = self.storage.health_check()
         
         # 检查源状态
         sources = get_enabled_sources()
@@ -204,7 +204,7 @@ class NewsScheduler:
             day=datetime.now().day - 30
         )
         
-        deleted_count = await self.storage.delete_old_news(cutoff_date)
+        deleted_count = self.storage.delete_old_news(cutoff_date)
         logger.info(f"清理完成: 删除 {deleted_count} 条旧新闻")
         
         return deleted_count
@@ -214,7 +214,7 @@ class NewsScheduler:
         
         # 高优先级源 - 每5分钟
         self.scheduler.add_job(
-            lambda: asyncio.create_task(self.crawl_high_priority_sources()),
+            self._run_async_task(self.crawl_high_priority_sources),
             IntervalTrigger(minutes=settings.QUICK_CHECK_INTERVAL_MINUTES),
             id="high_priority_crawl",
             name="高优先级新闻爬取"
@@ -222,7 +222,7 @@ class NewsScheduler:
         
         # 中优先级源 - 每30分钟
         self.scheduler.add_job(
-            lambda: asyncio.create_task(self.crawl_medium_priority_sources()),
+            self._run_async_task(self.crawl_medium_priority_sources),
             IntervalTrigger(minutes=settings.CRAWL_INTERVAL_MINUTES),
             id="medium_priority_crawl",
             name="中优先级新闻爬取"
@@ -230,7 +230,7 @@ class NewsScheduler:
         
         # 低优先级源 - 每2小时
         self.scheduler.add_job(
-            lambda: asyncio.create_task(self.crawl_low_priority_sources()),
+            self._run_async_task(self.crawl_low_priority_sources),
             IntervalTrigger(hours=2),
             id="low_priority_crawl",
             name="低优先级新闻爬取"
@@ -238,7 +238,7 @@ class NewsScheduler:
         
         # 全量爬取 - 每天凌晨2点
         self.scheduler.add_job(
-            lambda: asyncio.create_task(self.crawl_all_sources()),
+            self._run_async_task(self.crawl_all_sources),
             CronTrigger(hour=2, minute=0),
             id="full_crawl",
             name="全量新闻爬取"
@@ -246,7 +246,7 @@ class NewsScheduler:
         
         # 健康检查 - 每小时
         self.scheduler.add_job(
-            lambda: asyncio.create_task(self.health_check()),
+            self._run_async_task(self.health_check),
             IntervalTrigger(hours=1),
             id="health_check",
             name="系统健康检查"
@@ -254,7 +254,7 @@ class NewsScheduler:
         
         # 数据清理 - 每天凌晨3点
         self.scheduler.add_job(
-            lambda: asyncio.create_task(self.cleanup_old_data()),
+            self._run_async_task(self.cleanup_old_data),
             CronTrigger(hour=3, minute=0),
             id="cleanup",
             name="数据清理"
@@ -293,19 +293,55 @@ class NewsScheduler:
         }
 
 
+    def _run_async_task(self, coro_func):
+        """运行异步任务的包装器"""
+        def wrapper():
+            try:
+                # 检查当前线程是否已有事件循环
+                try:
+                    loop = asyncio.get_event_loop()
+                except RuntimeError:
+                    # 如果没有事件循环，创建新的
+                    loop = asyncio.new_event_loop()
+                    asyncio.set_event_loop(loop)
+                
+                # 如果事件循环已经在运行，使用run_coroutine_threadsafe
+                if loop.is_running():
+                    future = asyncio.run_coroutine_threadsafe(coro_func(), loop)
+                    future.result()  # 等待完成
+                else:
+                    # 否则直接运行
+                    loop.run_until_complete(coro_func())
+            except Exception as e:
+                logger.error(f"异步任务执行失败: {e}")
+        return wrapper
+
+    async def run_immediate_crawl(self):
+        """立即执行一次爬取（异步方法）"""
+        try:
+            await self.crawl_high_priority_sources()
+            return True
+        except Exception as e:
+            logger.error(f"立即爬取失败: {e}")
+            return False
+
+
 # 全局调度器实例
 news_scheduler = NewsScheduler()
 
 
-async def start_scheduler():
-    """启动调度器（异步版本）"""
+def start_scheduler():
+    """启动调度器（同步版本）"""
     news_scheduler.start()
     
     # 立即执行一次健康检查
-    await news_scheduler.health_check()
-    
-    # 立即执行一次高优先级爬取
-    await news_scheduler.crawl_high_priority_sources()
+    try:
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        loop.run_until_complete(news_scheduler.health_check())
+        loop.close()
+    except Exception as e:
+        logger.error(f"初始健康检查失败: {e}")
     
     return news_scheduler
 

@@ -30,8 +30,9 @@ def setup_logging():
     )
     file_handler.setFormatter(file_formatter)
 
-    # 控制台处理器
-    console_handler = logging.StreamHandler()
+    # 控制台处理器 - 设置编码避免Windows控制台编码问题
+    import sys
+    console_handler = logging.StreamHandler(sys.stdout)
     console_handler.setLevel(log_level)
     console_formatter = logging.Formatter(
         '%(asctime)s - %(levelname)s - %(message)s'
