@@ -236,7 +236,8 @@ class SQLAlchemyStorage(NewsStorage):
             # 构建查询
             db_query = session.query(NewsArticleDB)
             
-            # 来源过滤
+
+            print("query source:", query.source)
             if query.sources:
                 db_query = db_query.filter(NewsArticleDB.source.in_(query.sources))
                 
@@ -274,6 +275,7 @@ class SQLAlchemyStorage(NewsStorage):
             db_query = db_query.offset(query.offset).limit(query.limit)
             
             # 执行查询
+            print("query:", db_query)
             db_items = db_query.all()
             news_items = [self._db_to_news_item(item) for item in db_items]
             

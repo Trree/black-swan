@@ -257,7 +257,7 @@ async def get_latest_rss_by_source(source_name: str, limit: int = 10):
         start_date=datetime.now() - timedelta(hours=24),
         sources=[source_name]
     )
-    
+    print("query:", query)
     response = news_storage.query_news(query)
     
     return {

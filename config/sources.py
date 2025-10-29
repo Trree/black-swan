@@ -23,7 +23,7 @@ class SourcePriority(Enum):
 # RSS源配置
 RSS_SOURCES = {
     "bloomberg": {
-        "name": "彭博社",
+        "name": "bloomberg",
         "url": "http://www.bloomberg.com/feeds/podcasts/view.xml",
         "type": SourceType.RSS,
         "priority": SourcePriority.HIGH,
@@ -32,7 +32,7 @@ RSS_SOURCES = {
         "language": "en"
     },
     "seekingalpha": {
-        "name": "Seeking Alpha",
+        "name": "seekingalpha",
         "url": "https://seekingalpha.com/feed.xml",
         "type": SourceType.RSS,
         "priority": SourcePriority.MEDIUM,
@@ -45,7 +45,7 @@ RSS_SOURCES = {
 # API源配置
 API_SOURCES = {
     "jin10": {
-        "name": "金十数据",
+        "name": "jin10",
         "url": "https://www.jin10.com/flash_newest.js",
         "type": SourceType.API,
         "priority": SourcePriority.HIGH,
@@ -54,7 +54,7 @@ API_SOURCES = {
         "language": "zh"
     },
     "toutiao": {
-        "name": "今日头条热榜",
+        "name": "toutiao",
         "url": "https://www.toutiao.com/hot-event/hot-board/",
         "type": SourceType.API,
         "priority": SourcePriority.MEDIUM,
@@ -76,7 +76,7 @@ API_SOURCES = {
 # 网页爬虫源配置
 WEB_SOURCES = {
     "fastbull": {
-        "name": "FastBull快讯",
+        "name": "fastbull",
         "url": "https://www.fastbull.com/cn/express-news",
         "type": SourceType.WEB,
         "priority": SourcePriority.MEDIUM,
@@ -85,7 +85,7 @@ WEB_SOURCES = {
         "language": "zh"
     },
     "gelonghui": {
-        "name": "格隆汇",
+        "name": "gelonghui",
         "url": "https://www.gelonghui.com/news/",
         "type": SourceType.WEB,
         "priority": SourcePriority.MEDIUM,
@@ -94,7 +94,7 @@ WEB_SOURCES = {
         "language": "zh"
     },
     "mktnews": {
-        "name": "市场新闻",
+        "name": "mktnews",
         "url": "https://mktnews.net/",
         "type": SourceType.WEB,
         "priority": SourcePriority.MEDIUM,
@@ -107,7 +107,7 @@ WEB_SOURCES = {
 # 自定义源配置
 CUSTOM_SOURCES = {
     "reuters": {
-        "name": "路透社",
+        "name": "reuters",
         "url": "https://www.reuters.com/news/archive",
         "type": SourceType.CUSTOM,
         "priority": SourcePriority.HIGH,
@@ -116,7 +116,7 @@ CUSTOM_SOURCES = {
         "language": "en"
     },
     "financial_times": {
-        "name": "金融时报",
+        "name": "financial_times",
         "url": "https://www.ft.com/",
         "type": SourceType.CUSTOM,
         "priority": SourcePriority.HIGH,
@@ -125,7 +125,7 @@ CUSTOM_SOURCES = {
         "language": "en"
     },
     "wall_street_journal": {
-        "name": "华尔街日报",
+        "name": "wall_street_journal",
         "url": "https://www.wsj.com/news/markets",
         "type": SourceType.CUSTOM,
         "priority": SourcePriority.HIGH,
@@ -134,7 +134,7 @@ CUSTOM_SOURCES = {
         "language": "en"
     },
     "cnbc": {
-        "name": "CNBC",
+        "name": "cnbc",
         "url": "https://www.cnbc.com/world/?region=world",
         "type": SourceType.CUSTOM,
         "priority": SourcePriority.MEDIUM,
@@ -209,3 +209,27 @@ def get_source_by_type(source_type: SourceType) -> Dict[str, Dict]:
 def get_source_by_priority(priority: SourcePriority) -> Dict[str, Dict]:
     """根据优先级获取源"""
     return {k: v for k, v in ALL_SOURCES.items() if v["priority"] == priority and v["enabled"]}
+
+
+def get_source_name_mapping() -> Dict[str, str]:
+    """获取源名称映射（英文键名 -> 中文显示名）"""
+    return {key: config["name"] for key, config in ALL_SOURCES.items()}
+
+
+def get_source_key_by_name(name: str) -> str:
+    """根据中文名称获取英文键名"""
+    for key, config in ALL_SOURCES.items():
+        if config["name"] == name:
+            return key
+    return name  # 如果找不到，返回原名称
+
+
+def convert_source_keys_to_names(source_keys: list) -> list:
+    """将源键名转换为中文名称"""
+    mapping = get_source_name_mapping()
+    return [mapping.get(key, key) for key in source_keys]
+
+
+def convert_source_names_to_keys(source_names: list) -> list:
+    """将中文名称转换为源键名"""
+    return [get_source_key_by_name(name) for name in source_names]

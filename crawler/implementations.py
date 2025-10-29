@@ -6,12 +6,11 @@ import time
 from datetime import datetime, timedelta, timezone
 from typing import List, Dict, Any
 
-import feedparser
 from bs4 import BeautifulSoup
 
+from config.sources import SourceType
 from crawler.base_crawler import APICrawler, WebCrawler, CustomCrawler
 from models.news_item import NewsItem, create_news_item
-from config.sources import SourceType
 
 
 class Jin10Crawler(APICrawler):

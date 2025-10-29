@@ -121,6 +121,7 @@ class NewsScheduler:
             
             # 保存到数据库
             saved_count = 0
+            print("results:", results.items())
             for source_name, items in results.items():
                 if items:
                     batch = NewsBatch(
